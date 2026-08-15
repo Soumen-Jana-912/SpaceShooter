@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Space Shooter</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="game-wrapper">
+
+        <div class="top-bar">
+
+            <div>
+                Score:
+                <span id="score">0</span>
+            </div>
+
+            <div>
+                Level:
+                <span id="level">1</span>
+            </div>
+
+            <div>
+                Lives:
+                <span id="lives">3</span>
+            </div>
+
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="startScreen" class="screen">
+
+            <h1>🚀 SPACE SHOOTER</h1>
+
+            <p>Destroy the enemies and survive!</p>
+
+            <button id="startButton">
+                START GAME
+            </button>
+
+        </div>
+
+        <div id="gameOverScreen" class="screen hidden">
+
+            <h1>💥 GAME OVER</h1>
+
+            <p>
+                Final Score:
+                <span id="finalScore">0</span>
+            </p>
+
+            <button id="restartButton">
+                PLAY AGAIN
+            </button>
+
+        </div>
+
+        <div id="pauseScreen" class="screen hidden">
+
+            <h1>⏸ PAUSED</h1>
+
+            <p>Press P to continue</p>
+
+        </div>
+
+        <div class="controls">
+
+            <button id="leftButton">◀</button>
+
+            <button id="fireButton">🔥</button>
+
+            <button id="rightButton">▶</button>
+
+        </div>
+
+        <p class="instructions">
+            Move: ← → or A/D &nbsp; | &nbsp;
+            Shoot: Space &nbsp; | &nbsp;
+            Pause: P
+        </p>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
