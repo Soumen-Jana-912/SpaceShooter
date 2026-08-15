@@ -1,14 +1,50 @@
+/* =========================================================
+   SPACE SHOOTER GAME
+   Complete version
+   =========================================================
+
+   FEATURES:
+   🚀 Main spaceship
+   🔫 Automatic shooting
+   ② Double Shot
+   ③ Triple Shot
+   ⚡ Power Laser
+   🔥 Rapid Fire
+   ✦ Spread Shot
+   🚀 Extra Shooters
+   👾 Enemies
+   💜 Strong Enemies
+   🎁 Power Boosters
+   ❤️ Lives
+   ⭐ Score
+   📈 Unlimited levels
+   ⏸ Pause
+   📱 Touch control
+   ◀ ▶ Mobile arrow buttons
+   💻 Keyboard controls
+========================================================= */
+
+
+/* =========================================================
+   CANVAS
+========================================================= */
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 
-/* =====================================================
+/* =========================================================
    UI ELEMENTS
-===================================================== */
+========================================================= */
 
-const scoreText = document.getElementById("score");
-const levelText = document.getElementById("level");
-const livesText = document.getElementById("lives");
+const scoreText =
+    document.getElementById("score");
+
+const levelText =
+    document.getElementById("level");
+
+const livesText =
+    document.getElementById("lives");
 
 const startScreen =
     document.getElementById("startScreen");
@@ -35,9 +71,9 @@ const rightButton =
     document.getElementById("rightButton");
 
 
-/* =====================================================
+/* =========================================================
    GAME STATE
-===================================================== */
+========================================================= */
 
 let gameRunning = false;
 
@@ -52,9 +88,9 @@ let level = 1;
 let lastTime = 0;
 
 
-/* =====================================================
+/* =========================================================
    GAME OBJECTS
-===================================================== */
+========================================================= */
 
 let bullets = [];
 
@@ -65,9 +101,9 @@ let powerUps = [];
 let stars = [];
 
 
-/* =====================================================
+/* =========================================================
    TIMERS
-===================================================== */
+========================================================= */
 
 let enemyTimer = 500;
 
@@ -76,60 +112,29 @@ let powerUpTimer = 4000;
 let shootCooldown = 100;
 
 
-/* =====================================================
+/* =========================================================
    WEAPON SYSTEM
-===================================================== */
-
-/*
-   Current weapon:
-
-   normal
-   double
-   triple
-   laser
-   rapid
-   spread
-*/
+========================================================= */
 
 let weapon = "normal";
 
-
-/*
-   Weapon upgrade level.
-*/
-
 let weaponLevel = 0;
-
-
-/*
-   Shooting interval.
-
-   Lower = faster.
-*/
 
 let shootInterval = 300;
 
 
-/* =====================================================
+/* =========================================================
    EXTRA SHOOTERS
-===================================================== */
+========================================================= */
 
 let extraShooters = 0;
-
-
-/*
-   Maximum extra shooters.
-
-   Main ship + 3 extra ships
-   = 4 ships total.
-*/
 
 const MAX_EXTRA_SHOOTERS = 3;
 
 
-/* =====================================================
+/* =========================================================
    PLAYER
-===================================================== */
+========================================================= */
 
 const player = {
 
@@ -146,9 +151,9 @@ const player = {
 };
 
 
-/* =====================================================
+/* =========================================================
    POWER-UP TYPES
-===================================================== */
+========================================================= */
 
 const powerUpTypes = [
 
@@ -191,18 +196,18 @@ const powerUpTypes = [
 ];
 
 
-/* =====================================================
+/* =========================================================
    UPGRADE MESSAGE
-===================================================== */
+========================================================= */
 
 let upgradeMessage = "";
 
 let upgradeMessageTimer = 0;
 
 
-/* =====================================================
-   KEYBOARD
-===================================================== */
+/* =========================================================
+   KEYBOARD CONTROL
+========================================================= */
 
 const keys = {};
 
@@ -215,7 +220,7 @@ window.addEventListener(
 
 
         /*
-           Prevent spacebar scrolling.
+           Stop spacebar from scrolling.
         */
 
         if (
@@ -229,7 +234,7 @@ window.addEventListener(
 
 
         /*
-           P = pause.
+           P = Pause
         */
 
         if (
@@ -255,9 +260,180 @@ window.addEventListener(
 );
 
 
-/* =====================================================
+/* =========================================================
+   MOBILE TOUCH CONTROL
+========================================================= */
+
+let touchActive = false;
+
+
+/*
+   Move spaceship according to finger position.
+*/
+
+function movePlayerToTouch(clientX) {
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+
+    /*
+       Convert screen coordinate
+       into canvas coordinate.
+    */
+
+    const scaleX =
+        canvas.width /
+        rect.width;
+
+
+    const touchX =
+        (clientX - rect.left) *
+        scaleX;
+
+
+    /*
+       Center spaceship under finger.
+    */
+
+    player.x =
+        touchX -
+        player.width / 2;
+
+
+    /*
+       Keep spaceship inside screen.
+    */
+
+    if (
+        player.x < 0
+    ) {
+
+        player.x = 0;
+
+    }
+
+
+    if (
+        player.x +
+        player.width >
+        canvas.width
+    ) {
+
+        player.x =
+            canvas.width -
+            player.width;
+
+    }
+
+}
+
+
+/*
+   Finger touches game.
+*/
+
+canvas.addEventListener(
+    "touchstart",
+    function(event) {
+
+        event.preventDefault();
+
+        if (!gameRunning) {
+            return;
+        }
+
+
+        touchActive = true;
+
+
+        const touch =
+            event.touches[0];
+
+
+        movePlayerToTouch(
+            touch.clientX
+        );
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+/*
+   Finger moves.
+*/
+
+canvas.addEventListener(
+    "touchmove",
+    function(event) {
+
+        event.preventDefault();
+
+
+        if (
+            !touchActive ||
+            !gameRunning
+        ) {
+
+            return;
+
+        }
+
+
+        const touch =
+            event.touches[0];
+
+
+        movePlayerToTouch(
+            touch.clientX
+        );
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+/*
+   Finger released.
+*/
+
+canvas.addEventListener(
+    "touchend",
+    function(event) {
+
+        event.preventDefault();
+
+        touchActive = false;
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+/*
+   Touch cancelled.
+*/
+
+canvas.addEventListener(
+    "touchcancel",
+    function() {
+
+        touchActive = false;
+
+    }
+);
+
+
+/* =========================================================
    RESIZE CANVAS
-===================================================== */
+========================================================= */
 
 function resizeCanvas() {
 
@@ -303,9 +479,9 @@ window.addEventListener(
 );
 
 
-/* =====================================================
+/* =========================================================
    CREATE STARS
-===================================================== */
+========================================================= */
 
 function createStars() {
 
@@ -341,9 +517,9 @@ function createStars() {
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW STARS
-===================================================== */
+========================================================= */
 
 function drawStars(deltaTime) {
 
@@ -400,9 +576,9 @@ function drawStars(deltaTime) {
 }
 
 
-/* =====================================================
+/* =========================================================
    RESET PLAYER
-===================================================== */
+========================================================= */
 
 function resetPlayer() {
 
@@ -419,36 +595,18 @@ function resetPlayer() {
 }
 
 
-/* =====================================================
+/* =========================================================
    START GAME
-===================================================== */
+========================================================= */
 
 function startGame() {
 
-    /*
-       Reset score.
-    */
-
     score = 0;
-
-
-    /*
-       Reset lives.
-    */
 
     lives = 3;
 
-
-    /*
-       Reset level.
-    */
-
     level = 1;
 
-
-    /*
-       Remove all objects.
-    */
 
     bullets = [];
 
@@ -457,20 +615,12 @@ function startGame() {
     powerUps = [];
 
 
-    /*
-       Reset timers.
-    */
-
     enemyTimer = 500;
 
     powerUpTimer = 3000;
 
     shootCooldown = 100;
 
-
-    /*
-       Reset weapon.
-    */
 
     weapon = "normal";
 
@@ -479,28 +629,15 @@ function startGame() {
     shootInterval = 300;
 
 
-    /*
-       Reset extra shooters.
-    */
-
     extraShooters = 0;
 
-
-    /*
-       Start game.
-    */
 
     gameRunning = true;
 
     gamePaused = false;
 
 
-    /*
-       Setup canvas.
-    */
-
     resizeCanvas();
-
 
     resetPlayer();
 
@@ -508,10 +645,6 @@ function startGame() {
 
     updateUI();
 
-
-    /*
-       Hide screens.
-    */
 
     startScreen.classList.add(
         "hidden"
@@ -526,10 +659,6 @@ function startGame() {
     );
 
 
-    /*
-       Start animation.
-    */
-
     lastTime =
         performance.now();
 
@@ -541,14 +670,25 @@ function startGame() {
 }
 
 
-/* =====================================================
+/* =========================================================
    PLAYER MOVEMENT
-===================================================== */
+========================================================= */
 
 function updatePlayer(deltaTime) {
 
     /*
-       Move left.
+       Touch control takes priority.
+    */
+
+    if (touchActive) {
+
+        return;
+
+    }
+
+
+    /*
+       Keyboard LEFT / A
     */
 
     if (
@@ -564,7 +704,7 @@ function updatePlayer(deltaTime) {
 
 
     /*
-       Move right.
+       Keyboard RIGHT / D
     */
 
     if (
@@ -611,9 +751,9 @@ function updatePlayer(deltaTime) {
 }
 
 
-/* =====================================================
+/* =========================================================
    AUTOMATIC SHOOTING
-===================================================== */
+========================================================= */
 
 function updateShooting(deltaTime) {
 
@@ -635,14 +775,14 @@ function updateShooting(deltaTime) {
 }
 
 
-/* =====================================================
+/* =========================================================
    SHOOT
-===================================================== */
+========================================================= */
 
 function shoot() {
 
     /*
-       Main spaceship.
+       Main shooter.
     */
 
     shootFromPosition(
@@ -656,7 +796,7 @@ function shoot() {
 
 
     /*
-       Extra spaceships.
+       Extra shooters.
     */
 
     for (
@@ -682,9 +822,9 @@ function shoot() {
 }
 
 
-/* =====================================================
+/* =========================================================
    EXTRA SHOOTER POSITION
-===================================================== */
+========================================================= */
 
 function getExtraShooterPosition(index) {
 
@@ -809,9 +949,9 @@ function getExtraShooterPosition(index) {
 }
 
 
-/* =====================================================
+/* =========================================================
    SHOOT FROM POSITION
-===================================================== */
+========================================================= */
 
 function shootFromPosition(
     centerX,
@@ -1005,7 +1145,7 @@ function shootFromPosition(
 
 
     /*
-       SPREAD
+       SPREAD SHOT
     */
 
     else if (
@@ -1101,9 +1241,9 @@ function shootFromPosition(
 }
 
 
-/* =====================================================
+/* =========================================================
    CREATE BULLET
-===================================================== */
+========================================================= */
 
 function createBullet(
 
@@ -1156,9 +1296,9 @@ function createBullet(
 }
 
 
-/* =====================================================
+/* =========================================================
    UPDATE BULLETS
-===================================================== */
+========================================================= */
 
 function updateBullets(deltaTime) {
 
@@ -1175,19 +1315,10 @@ function updateBullets(deltaTime) {
             bullets[i];
 
 
-        /*
-           Move vertically.
-        */
-
         bullet.y -=
             bullet.speed *
             deltaTime;
 
-
-        /*
-           Move horizontally
-           according to angle.
-        */
 
         bullet.x +=
             bullet.angle *
@@ -1196,7 +1327,7 @@ function updateBullets(deltaTime) {
 
 
         /*
-           Remove outside bullets.
+           Remove bullets outside screen.
         */
 
         if (
@@ -1220,7 +1351,7 @@ function updateBullets(deltaTime) {
 
 
         /*
-           Check collision.
+           Bullet collision.
         */
 
         for (
@@ -1243,17 +1374,9 @@ function updateBullets(deltaTime) {
                 )
             ) {
 
-                /*
-                   Damage enemy.
-                */
-
                 enemy.health -=
                     bullet.damage;
 
-
-                /*
-                   Remove bullet.
-                */
 
                 bullets.splice(i, 1);
 
@@ -1277,7 +1400,7 @@ function updateBullets(deltaTime) {
 
 
                     /*
-                       Chance of booster.
+                       Random booster.
                     */
 
                     if (
@@ -1313,9 +1436,9 @@ function updateBullets(deltaTime) {
 }
 
 
-/* =====================================================
+/* =========================================================
    CREATE ENEMY
-===================================================== */
+========================================================= */
 
 function createEnemy() {
 
@@ -1325,7 +1448,7 @@ function createEnemy() {
 
 
     /*
-       15% chance of strong enemy.
+       Strong enemy chance.
     */
 
     const health =
@@ -1367,9 +1490,9 @@ function createEnemy() {
 }
 
 
-/* =====================================================
+/* =========================================================
    UPDATE ENEMIES
-===================================================== */
+========================================================= */
 
 function updateEnemies(deltaTime) {
 
@@ -1378,7 +1501,7 @@ function updateEnemies(deltaTime) {
 
 
     /*
-       Create enemies.
+       Spawn enemy.
     */
 
     if (
@@ -1424,7 +1547,7 @@ function updateEnemies(deltaTime) {
 
 
         /*
-           Enemy reaches bottom.
+           Enemy escapes.
         */
 
         if (
@@ -1432,7 +1555,10 @@ function updateEnemies(deltaTime) {
             canvas.height
         ) {
 
-            enemies.splice(i, 1);
+            enemies.splice(
+                i,
+                1
+            );
 
             loseLife();
 
@@ -1452,7 +1578,10 @@ function updateEnemies(deltaTime) {
             )
         ) {
 
-            enemies.splice(i, 1);
+            enemies.splice(
+                i,
+                1
+            );
 
             loseLife();
 
@@ -1463,9 +1592,9 @@ function updateEnemies(deltaTime) {
 }
 
 
-/* =====================================================
+/* =========================================================
    CREATE POWER-UP
-===================================================== */
+========================================================= */
 
 function createPowerUp(
 
@@ -1477,10 +1606,6 @@ function createPowerUp(
 
     const size = 34;
 
-
-    /*
-       Select random booster.
-    */
 
     const selected =
         powerUpTypes[
@@ -1496,16 +1621,20 @@ function createPowerUp(
     powerUps.push({
 
         x:
+
             x === null
 
                 ? Math.random() *
-                  (canvas.width - size)
-                  +
+                  (
+                      canvas.width -
+                      size
+                  ) +
                   size / 2
 
                 : x,
 
         y:
+
             y === null
                 ? -size
                 : y,
@@ -1531,9 +1660,9 @@ function createPowerUp(
 }
 
 
-/* =====================================================
+/* =========================================================
    POWER-UP SPAWNER
-===================================================== */
+========================================================= */
 
 function updatePowerUpSpawner(
     deltaTime
@@ -1559,9 +1688,9 @@ function updatePowerUpSpawner(
 }
 
 
-/* =====================================================
+/* =========================================================
    UPDATE POWER-UPS
-===================================================== */
+========================================================= */
 
 function updatePowerUps(
     deltaTime
@@ -1586,7 +1715,7 @@ function updatePowerUps(
 
 
         /*
-           Remove if missed.
+           Booster missed.
         */
 
         if (
@@ -1594,7 +1723,10 @@ function updatePowerUps(
             canvas.height + 50
         ) {
 
-            powerUps.splice(i, 1);
+            powerUps.splice(
+                i,
+                1
+            );
 
             continue;
 
@@ -1621,7 +1753,7 @@ function updatePowerUps(
 
 
         /*
-           Player collects booster.
+           Player gets booster.
         */
 
         if (
@@ -1652,16 +1784,16 @@ function updatePowerUps(
 }
 
 
-/* =====================================================
+/* =========================================================
    ACTIVATE POWER-UP
-===================================================== */
+========================================================= */
 
 function activatePowerUp(
     type
 ) {
 
     /*
-       EXTRA SHOOTER.
+       EXTRA SHOOTER
     */
 
     if (
@@ -1682,15 +1814,11 @@ function activatePowerUp(
     weapon = type;
 
 
-    /*
-       Increase weapon level.
-    */
-
     weaponLevel++;
 
 
     /*
-       Rapid fire.
+       RAPID FIRE
     */
 
     if (
@@ -1703,7 +1831,7 @@ function activatePowerUp(
 
 
     /*
-       Laser.
+       LASER
     */
 
     else if (
@@ -1726,16 +1854,8 @@ function activatePowerUp(
     }
 
 
-    /*
-       Immediately shoot.
-    */
-
     shootCooldown = 0;
 
-
-    /*
-       Message.
-    */
 
     showUpgradeMessage(
         type
@@ -1744,14 +1864,14 @@ function activatePowerUp(
 }
 
 
-/* =====================================================
+/* =========================================================
    ADD EXTRA SHOOTER
-===================================================== */
+========================================================= */
 
 function addExtraShooter() {
 
     /*
-       Maximum 3 extra ships.
+       Maximum 3 extra shooters.
     */
 
     if (
@@ -1770,16 +1890,8 @@ function addExtraShooter() {
     }
 
 
-    /*
-       Add ship.
-    */
-
     extraShooters++;
 
-
-    /*
-       Message.
-    */
 
     upgradeMessage =
         "🚀 EXTRA SHOOTER +1";
@@ -1789,18 +1901,14 @@ function addExtraShooter() {
         1800;
 
 
-    /*
-       Shoot immediately.
-    */
-
     shootCooldown = 0;
 
 }
 
 
-/* =====================================================
-   UPGRADE MESSAGE
-===================================================== */
+/* =========================================================
+   SHOW UPGRADE MESSAGE
+========================================================= */
 
 function showUpgradeMessage(
     type
@@ -1835,9 +1943,9 @@ function showUpgradeMessage(
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW UPGRADE MESSAGE
-===================================================== */
+========================================================= */
 
 function drawUpgradeMessage(
     deltaTime
@@ -1887,9 +1995,9 @@ function drawUpgradeMessage(
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW PLAYER
-===================================================== */
+========================================================= */
 
 function drawPlayer() {
 
@@ -1946,7 +2054,7 @@ function drawPlayer() {
 
 
     /*
-       Main spaceship.
+       Ship body.
     */
 
     ctx.fillStyle =
@@ -2044,9 +2152,9 @@ function drawPlayer() {
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW EXTRA SHOOTERS
-===================================================== */
+========================================================= */
 
 function drawExtraShooters() {
 
@@ -2071,10 +2179,6 @@ function drawExtraShooters() {
 
         );
 
-
-        /*
-           Glow.
-        */
 
         ctx.shadowBlur = 15;
 
@@ -2183,16 +2287,15 @@ function drawExtraShooters() {
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW ENEMY
-===================================================== */
+========================================================= */
 
-function drawEnemy(
-    enemy
-) {
+function drawEnemy(enemy) {
 
     /*
-       Strong enemies are purple.
+       Strong enemies = purple
+       Normal enemies = red
     */
 
     ctx.fillStyle =
@@ -2276,19 +2379,15 @@ function drawEnemy(
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW BULLETS
-===================================================== */
+========================================================= */
 
 function drawBullets() {
 
     for (
         const bullet of bullets
     ) {
-
-        /*
-           Laser.
-        */
 
         if (
             bullet.type ===
@@ -2305,11 +2404,6 @@ function drawBullets() {
 
         }
 
-
-        /*
-           Rapid.
-        */
-
         else if (
             bullet.type ===
             "rapid"
@@ -2324,11 +2418,6 @@ function drawBullets() {
                 "#facc15";
 
         }
-
-
-        /*
-           Normal.
-        */
 
         else {
 
@@ -2363,19 +2452,15 @@ function drawBullets() {
 }
 
 
-/* =====================================================
+/* =========================================================
    DRAW POWER-UPS
-===================================================== */
+========================================================= */
 
 function drawPowerUps() {
 
     for (
         const power of powerUps
     ) {
-
-        /*
-           Blue = double.
-        */
 
         if (
             power.type ===
@@ -2387,11 +2472,6 @@ function drawPowerUps() {
 
         }
 
-
-        /*
-           Purple = triple.
-        */
-
         else if (
             power.type ===
             "triple"
@@ -2401,11 +2481,6 @@ function drawPowerUps() {
                 "#a855f7";
 
         }
-
-
-        /*
-           Red = laser.
-        */
 
         else if (
             power.type ===
@@ -2417,11 +2492,6 @@ function drawPowerUps() {
 
         }
 
-
-        /*
-           Yellow = rapid.
-        */
-
         else if (
             power.type ===
             "rapid"
@@ -2431,11 +2501,6 @@ function drawPowerUps() {
                 "#facc15";
 
         }
-
-
-        /*
-           Green = spread.
-        */
 
         else if (
             power.type ===
@@ -2447,11 +2512,6 @@ function drawPowerUps() {
 
         }
 
-
-        /*
-           Cyan = extra shooter.
-        */
-
         else if (
             power.type ===
             "extra"
@@ -2462,10 +2522,6 @@ function drawPowerUps() {
 
         }
 
-
-        /*
-           Glow.
-        */
 
         ctx.shadowBlur = 20;
 
@@ -2493,7 +2549,7 @@ function drawPowerUps() {
 
 
         /*
-           Symbol.
+           Booster symbol.
         */
 
         ctx.shadowBlur = 0;
@@ -2529,14 +2585,11 @@ function drawPowerUps() {
 }
 
 
-/* =====================================================
+/* =========================================================
    COLLISION
-===================================================== */
+========================================================= */
 
-function collision(
-    a,
-    b
-) {
+function collision(a, b) {
 
     return (
 
@@ -2557,9 +2610,9 @@ function collision(
 }
 
 
-/* =====================================================
+/* =========================================================
    LOSE LIFE
-===================================================== */
+========================================================= */
 
 function loseLife() {
 
@@ -2580,9 +2633,9 @@ function loseLife() {
 }
 
 
-/* =====================================================
-   LEVEL
-===================================================== */
+/* =========================================================
+   UPDATE LEVEL
+========================================================= */
 
 function updateLevel() {
 
@@ -2607,9 +2660,9 @@ function updateLevel() {
 }
 
 
-/* =====================================================
+/* =========================================================
    UPDATE UI
-===================================================== */
+========================================================= */
 
 function updateUI() {
 
@@ -2639,9 +2692,9 @@ function updateUI() {
 }
 
 
-/* =====================================================
+/* =========================================================
    PAUSE
-===================================================== */
+========================================================= */
 
 function togglePause() {
 
@@ -2688,15 +2741,17 @@ function togglePause() {
 }
 
 
-/* =====================================================
+/* =========================================================
    GAME OVER
-===================================================== */
+========================================================= */
 
 function endGame() {
 
     gameRunning = false;
 
     gamePaused = false;
+
+    touchActive = false;
 
 
     if (finalScore) {
@@ -2714,9 +2769,9 @@ function endGame() {
 }
 
 
-/* =====================================================
+/* =========================================================
    MAIN GAME LOOP
-===================================================== */
+========================================================= */
 
 function gameLoop(timestamp) {
 
@@ -2731,7 +2786,7 @@ function gameLoop(timestamp) {
 
 
     /*
-       Calculate frame time.
+       Delta time.
     */
 
     let deltaTime =
@@ -2742,7 +2797,7 @@ function gameLoop(timestamp) {
 
 
     /*
-       Prevent huge jumps.
+       Prevent huge frame jumps.
     */
 
     deltaTime =
@@ -2757,7 +2812,7 @@ function gameLoop(timestamp) {
 
 
     /*
-       Clear screen.
+       Clear canvas.
     */
 
     ctx.clearRect(
@@ -2774,7 +2829,7 @@ function gameLoop(timestamp) {
 
 
     /*
-       Background.
+       Background stars.
     */
 
     drawStars(
@@ -2783,7 +2838,7 @@ function gameLoop(timestamp) {
 
 
     /*
-       Update.
+       Update objects.
     */
 
     updatePlayer(
@@ -2814,13 +2869,22 @@ function gameLoop(timestamp) {
 
 
     /*
-       Draw.
+       Draw bullets.
     */
 
     drawBullets();
 
+
+    /*
+       Draw boosters.
+    */
+
     drawPowerUps();
 
+
+    /*
+       Draw enemies.
+    */
 
     for (
         const enemy of enemies
@@ -2833,10 +2897,23 @@ function gameLoop(timestamp) {
     }
 
 
+    /*
+       Draw main spaceship.
+    */
+
     drawPlayer();
+
+
+    /*
+       Draw extra spaceships.
+    */
 
     drawExtraShooters();
 
+
+    /*
+       Draw upgrade message.
+    */
 
     drawUpgradeMessage(
         deltaTime
@@ -2854,9 +2931,9 @@ function gameLoop(timestamp) {
 }
 
 
-/* =====================================================
+/* =========================================================
    START BUTTON
-===================================================== */
+========================================================= */
 
 if (startButton) {
 
@@ -2871,9 +2948,9 @@ if (startButton) {
 }
 
 
-/* =====================================================
+/* =========================================================
    RESTART BUTTON
-===================================================== */
+========================================================= */
 
 if (restartButton) {
 
@@ -2888,9 +2965,9 @@ if (restartButton) {
 }
 
 
-/* =====================================================
-   MOBILE LEFT CONTROL
-===================================================== */
+/* =========================================================
+   MOBILE LEFT ARROW
+========================================================= */
 
 if (leftButton) {
 
@@ -2902,8 +2979,7 @@ if (leftButton) {
 
             event.preventDefault();
 
-            keys["arrowleft"] =
-                true;
+            keys["arrowleft"] = true;
 
         }
 
@@ -2918,8 +2994,20 @@ if (leftButton) {
 
             event.preventDefault();
 
-            keys["arrowleft"] =
-                false;
+            keys["arrowleft"] = false;
+
+        }
+
+    );
+
+
+    leftButton.addEventListener(
+
+        "pointercancel",
+
+        function() {
+
+            keys["arrowleft"] = false;
 
         }
 
@@ -2932,8 +3020,7 @@ if (leftButton) {
 
         function() {
 
-            keys["arrowleft"] =
-                false;
+            keys["arrowleft"] = false;
 
         }
 
@@ -2942,9 +3029,9 @@ if (leftButton) {
 }
 
 
-/* =====================================================
-   MOBILE RIGHT CONTROL
-===================================================== */
+/* =========================================================
+   MOBILE RIGHT ARROW
+========================================================= */
 
 if (rightButton) {
 
@@ -2956,8 +3043,7 @@ if (rightButton) {
 
             event.preventDefault();
 
-            keys["arrowright"] =
-                true;
+            keys["arrowright"] = true;
 
         }
 
@@ -2972,8 +3058,20 @@ if (rightButton) {
 
             event.preventDefault();
 
-            keys["arrowright"] =
-                false;
+            keys["arrowright"] = false;
+
+        }
+
+    );
+
+
+    rightButton.addEventListener(
+
+        "pointercancel",
+
+        function() {
+
+            keys["arrowright"] = false;
 
         }
 
@@ -2986,8 +3084,7 @@ if (rightButton) {
 
         function() {
 
-            keys["arrowright"] =
-                false;
+            keys["arrowright"] = false;
 
         }
 
@@ -2996,9 +3093,9 @@ if (rightButton) {
 }
 
 
-/* =====================================================
+/* =========================================================
    INITIAL SETUP
-===================================================== */
+========================================================= */
 
 resizeCanvas();
 
